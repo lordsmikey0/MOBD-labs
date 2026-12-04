@@ -40,7 +40,6 @@
 ### 1.1. Фиксация изменений
 
 ```sql
--- Выполнять на базе из лабораторных работ №1 и №2.
 BEGIN;
 
 SELECT product_id, quantity FROM stock WHERE product_id = 1;
@@ -87,8 +86,6 @@ WHERE o.id = currval(pg_get_serial_sequence('orders', 'id'));
 ### 1.2. Отмена изменений при ошибке
 
 ```sql
--- В pgAdmin выполнять отдельно: BEGIN и команды до ошибки;
--- затем ошибочный UPDATE; затем ROLLBACK и проверочные SELECT.
 SELECT COUNT(*) AS orders_before FROM orders;
 SELECT product_id, quantity FROM stock WHERE product_id = 1;
 
@@ -119,7 +116,6 @@ SELECT product_id, quantity FROM stock WHERE product_id = 1;
 SELECT COUNT(*) AS rolled_back_order_rows
 FROM orders
 WHERE id = currval(pg_get_serial_sequence('orders', 'id'));
--- Последовательности не откатываются: пропуск id после ROLLBACK допустим.
 ```
 
 До начала транзакции выводятся количество заказов и остаток товара. Затем создаются новый заказ и позиция, а остаток уменьшается на единицу. Присваивание `quantity = -1` нарушает ограничение `CHECK (quantity >= 0)` и переводит транзакцию в состояние ошибки. `ROLLBACK` отменяет все её изменения.
@@ -165,8 +161,6 @@ BEGIN
     VALUES (p_user, 0)
     RETURNING id INTO v_order_id;
 
-    -- Проверка остатка и списание выполняются одним UPDATE.
-    -- При параллельных покупках строка склада блокируется до конца транзакции.
     UPDATE stock
     SET quantity = quantity - p_qty, updated_at = CURRENT_TIMESTAMP
     WHERE product_id = p_product AND quantity >= p_qty;
