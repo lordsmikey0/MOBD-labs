@@ -207,7 +207,6 @@ JOIN order_items AS oi ON oi.order_id = o.id
 JOIN stock AS s ON s.product_id = oi.product_id
 WHERE o.id = currval(pg_get_serial_sequence('orders', 'id'));
 
--- Тестовые изменения отменяются после просмотра результата.
 ROLLBACK;
 ```
 
@@ -218,13 +217,11 @@ ROLLBACK;
 ### 2.3. Проверка нехватки товара
 
 ```sql
--- Сначала выполнить три SELECT с исходным состоянием, затем ошибочный
--- вызов отдельно (при включённом Auto commit), после него — проверки.
 SELECT COUNT(*) AS orders_before FROM orders;
 SELECT COUNT(*) AS items_before FROM order_items;
 SELECT product_id, quantity FROM stock WHERE product_id = 1;
 
--- Ожидаемая ошибка: запрошенное количество превышает остаток.
+-- Ожидаемая ошибка. Запрошенное количество превышает остаток.
 SELECT place_order(26, 1, 2147483647);
 
 SELECT COUNT(*) AS orders_after FROM orders;
@@ -345,7 +342,6 @@ FROM product_price_audit
 WHERE product_id = 1
 ORDER BY id DESC;
 
--- Присваивание той же цены не создаёт дополнительную запись.
 SELECT COUNT(*) AS audit_before FROM product_price_audit WHERE product_id = 1;
 UPDATE products SET price = price WHERE id = 1;
 SELECT COUNT(*) AS audit_after FROM product_price_audit WHERE product_id = 1;
@@ -366,7 +362,6 @@ ROLLBACK;
 ### 5.1. Триггерная функция
 
 ```sql
--- total_amount хранит сумму quantity * unit_price позиций заказа.
 CREATE OR REPLACE FUNCTION update_order_total()
 RETURNS trigger
 LANGUAGE plpgsql
